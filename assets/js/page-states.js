@@ -24,11 +24,11 @@
   .dock {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.15rem;
     max-width: calc(100vw - 2rem);
-    flex-wrap: wrap;
-    padding: 0.375rem;
-    border-radius: 1rem;
+    flex-wrap: nowrap;
+    padding: 0.2rem 0.25rem;
+    border-radius: 0.75rem;
     background: rgba(30, 30, 32, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -40,8 +40,8 @@
   .dock__handle {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.625rem;
+    gap: 0.35rem;
+    padding: 0.2rem 0.4rem;
     cursor: pointer;
   }
   .dock__handle input {
@@ -54,7 +54,7 @@
   .dock__switch {
     position: relative;
     display: inline-block;
-    width: 2rem; height: 1.125rem;
+    width: 1.65rem; height: 0.95rem;
     flex-shrink: 0;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.15);
@@ -63,14 +63,14 @@
   .dock__switch::after {
     content: "";
     position: absolute;
-    top: 0.125rem; left: 0.125rem;
-    width: 0.875rem; height: 0.875rem;
+    top: 0.1rem; left: 0.1rem;
+    width: 0.75rem; height: 0.75rem;
     border-radius: 999px;
     background: #fff;
     transition: transform 0.15s ease;
   }
   .dock__handle input:checked + .dock__switch { background: #7a2981; }
-  .dock__handle input:checked + .dock__switch::after { transform: translateX(0.875rem); }
+  .dock__handle input:checked + .dock__switch::after { transform: translateX(0.7rem); }
   .dock__label {
     font-size: 0.6875rem;
     font-weight: 700;
@@ -81,18 +81,18 @@
   .dock__content {
     display: none;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding-left: 0.375rem;
-    margin-left: 0.125rem;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+    padding-left: 0.25rem;
+    margin-left: 0.05rem;
     border-left: 1px solid rgba(255, 255, 255, 0.1);
   }
   .dock--expanded .dock__content { display: flex; }
   .dock__content button {
     display: inline-flex;
     align-items: center;
-    padding: 0.375rem 0.625rem;
-    border-radius: 0.5rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 0.4rem;
     color: #e8e8ea;
     background: transparent;
     border: none;
@@ -119,6 +119,11 @@
     background: rgba(122, 41, 129, 0.55);
     color: #fff;
     border-color: rgba(255, 255, 255, 0.28);
+  }
+  .dock__content button.is-archived {
+    opacity: 0.62;
+    font-style: italic;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
   }
   `;
 
@@ -269,20 +274,28 @@
       if (handleLabel) handleLabel.textContent = label;
       this.#content.setAttribute('aria-label', `${label} states`);
       const states = this.#states();
-      this.#content.innerHTML = states
+      const archivedNote =
+        'Archived preview — saved for reference and may return in a future release.';
+      const buttons = states
         .map((state) => {
           const isAction = !!state.action;
           const isToggle = !!state.toggle;
+          const isArchived = !!state.archived;
+          const classes = [isAction ? 'is-action' : '', isArchived ? 'is-archived' : '']
+            .filter(Boolean)
+            .join(' ');
+          const title = isArchived ? ` title="${this.#esc(archivedNote)}"` : '';
           return `<button
             type="button"
-            class="${isAction ? 'is-action' : ''}"
+            class="${classes}"
             data-state-id="${this.#esc(state.id)}"
             data-action="${isAction ? '1' : '0'}"
             data-toggle="${isToggle ? '1' : '0'}"
-            aria-pressed="false"
+            aria-pressed="false"${title}
           >${this.#esc(state.label)}</button>`;
         })
         .join('');
+      this.#content.innerHTML = buttons;
       this.#content.querySelectorAll('button[data-state-id]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-state-id') || '';

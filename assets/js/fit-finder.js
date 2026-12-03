@@ -22,7 +22,7 @@
       vohcNote:
         '*Achieved in dogs only. Achieved with once monthly brushing in accordance with the study.',
       blurb: (pet) =>
-        `For effortless dental support in every sip, simply add to ${pet}’s drinking water every time you refill their bowl.`,
+        `For effortless dental support in every sip, simply dilute in ${pet}’s drinking water every time you refill their bowl.`,
     },
     powder: {
       id: 'powder',
@@ -464,10 +464,10 @@
 
     const offerFormNote = `<section class="proof-fyf__block">
       <p class="proof-fyf__label">Offer / unlock form (copy)</p>
-      <h3>Unlock your discount — ${DISCOUNT} Off &amp; start your routine</h3>
-      <p>Get an exclusive VETRADENT® discount code, good on Amazon and Chewy. We’ll also send a link to your personalized dental recommendations for future reference.</p>
+      <h3>More smilEs.<br>Straight to your inbox.</h3>
+      <p>Join our mailing list for more dental care education, product information and special offers.</p>
       <p class="proof-fyf__note">Fields: First Name*, Last Name*, Email*, Phone (optional), opt-in checkbox. CTA: Get My Offer. Code shown after unlock: ${OFFER_CODE}.</p>
-      <p class="proof-fyf__note">Thanks state: “Thanks for using our Fit Finder!” + email confirmation + discount unlocked copy.</p>
+      <p class="proof-fyf__note">Thanks state: “Thanks for taking the Real Doable Dental Quiz!” + email confirmation + discount unlocked copy.</p>
       <p class="proof-fyf__note">Offer email markup is proofed only in the “Quiz — Offer email (600px)” section below.</p>
     </section>`;
 
@@ -853,12 +853,10 @@
       const nameSuffix = product.nameSuffix
         ? ` <span class="fyf-card__name-suffix">${escapeHtml(product.nameSuffix)}</span>`
         : '';
-      const buy = isUnlocked()
-        ? `<div class="fyf-buy">
+      const buy = `<div class="fyf-buy">
               <a class="fyf-buy__link" href="${escapeHtml(product.amazon)}" target="_blank" rel="noopener noreferrer">Amazon</a>
               <a class="fyf-buy__link" href="${escapeHtml(product.chewy)}" target="_blank" rel="noopener noreferrer">Chewy</a>
-            </div>`
-        : '';
+            </div>`;
       return `<article class="fyf-card is-${tier}">
         ${cardLabelHtml(label)}
         <div class="fyf-card__row">
@@ -928,8 +926,7 @@
               <div class="fyf-offer__backdrop" data-fyf-offer-backdrop></div>
               <div class="fyf-offer__panel" id="fyf-offer-panel">
                 <div class="fyf-thanks__body">
-                  <h2 id="fyf-thanks-title" class="fyf-thanks__title">Thanks for using our Fit Finder!</h2>
-                  <p>We’ve sent an email to <strong data-fyf-email>${escapeHtml(state.lead.email || '')}</strong> with your discount code and a link to your personalized Real Doable Dental routine.</p>
+                  <h2 id="fyf-thanks-title" class="fyf-thanks__title">Thanks for taking the Real Doable Dental Quiz!</h2>
                   <img class="fyf-thanks__dechra" src="${assetRoot}assets/img/logo-dechra-vrt.svg" alt="Dechra" width="240" height="100">
                 </div>
               </div>
@@ -952,11 +949,10 @@
               <div class="fyf-offer__backdrop" data-fyf-offer-backdrop hidden></div>
               <div class="fyf-offer__panel" id="fyf-offer-panel">
                 <h3 id="fyf-offer-title" class="fyf-offer__title">
-                  <span class="fyf-offer__eyebrow">Unlock your discount</span>
-                  <span class="fyf-offer__discount">${DISCOUNT} Off</span>
-                  <span class="fyf-offer__sub">&amp; start your routine</span>
+                  <span class="fyf-offer__headline is-lead">More smilEs.</span>
+                  <span class="fyf-offer__headline is-sub">Straight to your inbox.</span>
                 </h3>
-                <p class="fyf-offer__lead">Get an exclusive VETRADENT® discount code, good on Amazon and Chewy. We’ll also send a link to your personalized dental recommendations for future reference.</p>
+                <p class="fyf-offer__lead">Join our mailing list for more dental care education, product information and special offers.</p>
                 <form class="vd-form fyf-form" novalidate>
                   <div class="vd-field"><input id="fyf-first" name="first_name" type="text" autocomplete="given-name" placeholder=" " required><label for="fyf-first">First Name*</label></div>
                   <div class="vd-field"><input id="fyf-last" name="last_name" type="text" autocomplete="family-name" placeholder=" " required><label for="fyf-last">Last Name*</label></div>
