@@ -81,6 +81,13 @@
 }
 
 .gate__choices { display: grid; gap: .8rem; margin-top: .25rem; }
+/* Gate paths must be visible and clickable immediately (no reveal delay). */
+html.js .gate__choices .gate-choice {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  rotate: none;
+}
 .gate-choice {
   --lift: 0px;
   position: relative; display: grid; grid-template-columns: 4.75rem 1fr auto; align-items: center; gap: 1rem;
@@ -89,8 +96,7 @@
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--lift));
   transition: transform .5s var(--wp--custom--ease--spring), border-color .3s, box-shadow .3s;
 }
-.gate-choice.is-owner { view-transition-name: po-card; }
-.gate-choice.is-vet { view-transition-name: vet-card; }
+.gate-choice.is-navigating { opacity: .88; scale: .98; }
 .gate-choice:hover { --lift: -4px; border-color: var(--wp--preset--color--wisteria); box-shadow: var(--wp--preset--shadow--lift); }
 .gate-choice:active { --lift: 2px; }
 .gate-choice__art { width: 4.75rem; aspect-ratio: 1; background: var(--wp--preset--color--accent); }

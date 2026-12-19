@@ -111,11 +111,14 @@
   /* ---------- count-up fallback when CSS scroll timelines are missing ---------- */
   function countUp(el) {
     const to = parseFloat(el.style.getPropertyValue('--to')) || 0;
-    const out = el.querySelector('.vd-count__static') || el;
+    const staticValue = el.querySelector('.vd-count__static');
+    const out = staticValue || el;
+    const finalText = staticValue?.textContent ?? String(to);
     const start = performance.now();
     (function frame(now) {
       const t = Math.min(1, (now - start) / 1200);
-      out.textContent = Math.round(to * (1 - Math.pow(1 - t, 3)));
+      const value = Math.round(to * (1 - Math.pow(1 - t, 3)));
+      out.textContent = value === to ? finalText : value;
       if (t < 1) requestAnimationFrame(frame);
     })(start);
   }
@@ -318,4 +321,5 @@
     sync();
     window.addEventListener('hashchange', sync);
   });
+
 })();

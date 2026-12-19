@@ -253,6 +253,16 @@ html:not(.no-heavy-scrolly) .stages.is-vet .stages__title {
   mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
 }
 .cs-ring__num { font-family: var(--wp--preset--font-family--display); font-weight: 600; font-size: clamp(1.6rem, 1rem + 3vw, 3rem); line-height: 1; color: var(--wp--preset--color--accent); font-variant-numeric: tabular-nums; }
+@counter-style vd-study-plaque-number {
+  system: fixed 17;
+  symbols: "I7";
+  fallback: decimal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .vd-count.cs-ring__plaque-count::before { content: counter(num, vd-study-plaque-number); }
+  }
+}
 .cs-ring__label { font-weight: 700; font-size: var(--wp--preset--font-size--x-small); }
 .cs-products { display: grid; gap: .75rem; justify-items: center; }
 .cs-product {

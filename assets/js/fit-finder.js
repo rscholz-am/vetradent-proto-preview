@@ -74,7 +74,7 @@
       chewy: 'https://www.chewy.com/vetradent-chicken-flavored-dog-cat/dp/1180414',
       vohc: false,
       blurb: (pet) =>
-        `When you and ${pet} are this comfortable together, the enhanced cleaning of toothbrushing only makes sense. Gently brush their teeth with a pea-size amount of allergy-friendly, chicken-flavored toothpaste once daily. No rinsing required!`,
+        `When you and ${pet} are this comfortable together, the enhanced cleaning of toothbrushing only makes sense. Gently brush their teeth with a pea-size amount of chicken-flavored toothpaste once daily. No rinsing required!`,
     },
     chews: {
       id: 'chews',
@@ -389,31 +389,210 @@
     };
   }
 
-  function proofCardLabelHtml(label) {
+  function cardLabelMarkHtml(label, assetRoot) {
+    const t = String(label || '').toLowerCase();
+    let file = '';
+    let kind = '';
+    if (t.includes('start here')) {
+      file = 'art-double-arrow.svg';
+      kind = 'is-arrows';
+    } else if (t.includes('ready')) {
+      file = 'art-expletives.svg';
+      kind = 'is-expletives';
+    } else if (t.includes('bonus')) {
+      file = 'art-star-2.svg';
+      kind = 'is-star';
+    }
+    if (!file) return '';
+    return `<img class="fyf-card__mark ${kind}" src="${assetRoot}assets/img/${file}" alt="" width="64" height="40" aria-hidden="true">`;
+  }
+
+  function cardLabelHtml(label, assetRoot) {
+    const markHtml = cardLabelMarkHtml(label, assetRoot);
     const optional = /\s*\(optional\)\s*$/i;
     if (optional.test(label)) {
       const main = label.replace(optional, '').trim();
-      return `<p class="fyf-card__label is-split"><span class="fyf-card__label-main">${escapeHtml(main)}</span><span class="fyf-card__label-opt">(optional)</span></p>`;
+      return `<p class="fyf-card__label is-split"><span class="fyf-card__label-main">${escapeHtml(main)}</span>${markHtml}<span class="fyf-card__label-opt">(optional)</span></p>`;
     }
-    return `<p class="fyf-card__label"><span class="fyf-card__label-main">${escapeHtml(label)}</span></p>`;
+    return `<p class="fyf-card__label"><span class="fyf-card__label-main">${escapeHtml(label)}</span>${markHtml}</p>`;
   }
 
-  /** Desktop results card markup for proof dump (no offer email — that lives in the standalone email section). */
-  function proofProductHtml(product, label, pet, assetRoot) {
+  function productCardHtml(product, label, ctx) {
     if (!product) return '';
-    const blurb = product.blurb ? `<p class="fyf-card__blurb">${escapeHtml(product.blurb(pet))}</p>` : '';
+    const assetRoot = ctx.assetRoot;
+    const productsHref = ctx.productsHref;
+    const pet = ctx.pet;
+    const tier = ctx.tier || 'primary';
+    const showVohc = ctx.species === 'dog' && product.vohc;
+    let vohcBlock = '';
+    if (showVohc) {
+      const body =
+        product.vohcBody ||
+        'This product has the Veterinary Oral Health Council seal, which means it has been tested and proven to reduce tartar in dogs.*';
+      const note = product.vohcNote || '*Achieved in dogs only.';
+      vohcBlock = `<div class="fyf-vohc">
+              <img class="fyf-card__vohc" src="${assetRoot}assets/img/logo-vohc-on-white.svg" alt="VOHC Accepted" width="64" height="64">
+              <div class="fyf-vohc__text">
+                <p class="fyf-vohc__body">${escapeHtml(body)}</p>
+                <p class="fyf-vohc__note">${escapeHtml(note)}</p>
+              </div>
+            </div>`;
+    }
+    const powder = ctx.powder
+      ? `<p class="fyf-powder">Have more pets at home? Try <a href="${productsHref}#product-powder">VETRADENT® Powder Water Additive</a>. It stretches budgets with more servings per package than the liquid.</p>`
+      : '';
     const detail = product.detail ? `<p class="fyf-card__detail">${escapeHtml(product.detail)}</p>` : '';
-    return `<article class="fyf-card">
-      ${proofCardLabelHtml(label)}
-      <div class="fyf-card__row">
-        <img class="fyf-card__sticker" src="${assetRoot}assets/img/${product.sticker}" alt="" width="120" height="120">
-        <div class="fyf-card__copy">
-          <h3 class="fyf-card__name">VETRADENT® ${escapeHtml(product.name)}</h3>
-          ${blurb}
-          ${detail}
+    const blurbFn =
+      tier === 'secondary' && typeof product.blurbSecondary === 'function'
+        ? product.blurbSecondary
+        : product.blurb;
+    const blurb = blurbFn ? `<p class="fyf-card__blurb">${escapeHtml(blurbFn(pet))}</p>` : '';
+    const nameSuffix = product.nameSuffix
+      ? ` <span class="fyf-card__name-suffix">${escapeHtml(product.nameSuffix)}</span>`
+      : '';
+    const buy = `<div class="fyf-buy">
+              <a class="fyf-buy__link" href="${escapeHtml(product.amazon)}" target="_blank" rel="noopener noreferrer">Amazon</a>
+              <a class="fyf-buy__link" href="${escapeHtml(product.chewy)}" target="_blank" rel="noopener noreferrer">Chewy</a>
+            </div>`;
+    return `<article class="fyf-card is-${tier}">
+        ${cardLabelHtml(label, assetRoot)}
+        <div class="fyf-card__row">
+          <img class="fyf-card__sticker" src="${assetRoot}assets/img/${product.sticker}" alt="" loading="lazy" width="120" height="120">
+          <div class="fyf-card__copy">
+            <h3 class="fyf-card__name">VETRADENT® ${escapeHtml(product.name)}${nameSuffix}</h3>
+            ${blurb}
+            ${detail}
+            ${powder}
+            ${vohcBlock}
+          </div>
         </div>
-      </div>
-    </article>`;
+        ${buy}
+      </article>`;
+  }
+
+  function tapePhraseHtml(text) {
+    const item = `<span>${escapeHtml(text)}</span><i>★</i>`;
+    return item.repeat(8);
+  }
+
+  function offerFormHtml(ctx) {
+    const ids = ctx.idPrefix || 'fyf';
+    const privacyHref = ctx.privacyHref;
+    const lockSubmit = ctx.lockSubmit
+      ? ' onsubmit="return false"'
+      : '';
+    return `<form class="vd-form fyf-form" novalidate${lockSubmit}>
+                  <div class="vd-field"><input id="${ids}-first" name="first_name" type="text" autocomplete="given-name" placeholder=" " required><label for="${ids}-first">First Name*</label></div>
+                  <div class="vd-field"><input id="${ids}-last" name="last_name" type="text" autocomplete="family-name" placeholder=" " required><label for="${ids}-last">Last Name*</label></div>
+                  <div class="vd-field is-full"><input id="${ids}-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="${ids}-email">Email*</label></div>
+                  <div class="vd-field is-full"><input id="${ids}-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " pattern="^(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}$" title="Enter a valid 10-digit phone number"><label for="${ids}-phone">Phone (optional)</label></div>
+                  <div class="fyf-optin is-full">
+                    <label><input type="checkbox" name="opt_in" required> Opt me in to receive Dechra email communications.</label>
+                  </div>
+                  <p class="fyf-legal is-full">By submitting, you agree to receive marketing emails from VETRADENT®. You can unsubscribe at any time using the link in any email. Your information will be handled in accordance with Dechra’s <a href="${privacyHref}">Privacy Policy</a>.</p>
+                  <div class="wp-block-buttons is-full">
+                    <div class="wp-block-button is-shimmer"><button class="wp-block-button__link" type="submit">Join Now</button></div>
+                  </div>
+                </form>`;
+  }
+
+  function offerFormAsideHtml(ctx) {
+    const ids = ctx.idPrefix || 'fyf';
+    return `<section class="fyf-offer" aria-labelledby="${ids}-offer-title" data-fyf-offer>
+              <div class="fyf-offer__form-header">
+                <h3 id="${ids}-offer-title" class="fyf-offer__title">
+                  <span class="fyf-offer__headline is-lead">More smilEs.</span>
+                  <span class="fyf-offer__headline is-sub">Straight to your inbox.</span>
+                </h3>
+                <button type="button" class="fyf-offer__toggle" data-fyf-offer-toggle aria-labelledby="${ids}-offer-title" aria-expanded="false" aria-controls="${ids}-offer-panel">
+                  <span class="fyf-offer__nudge" aria-hidden="true">
+                    <span class="fyf-offer__nudge-btn">
+                      <svg class="fyf-offer__nudge-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 4v12.5M7.5 12.5 12 17l4.5-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </span>
+                </button>
+              </div>
+              <div class="fyf-offer__backdrop" data-fyf-offer-backdrop hidden></div>
+              <div class="fyf-offer__panel" id="${ids}-offer-panel">
+                <p class="fyf-offer__lead">Join our mailing list for more dental care education, product information and special offers.</p>
+                ${offerFormHtml(ctx)}
+              </div>
+            </section>`;
+  }
+
+  /** Live Results page body (hero → products + form → Biotrate → actions → vet note). */
+  function resultsInnerHtml(result, ctx) {
+    const assetRoot = ctx.assetRoot;
+    const productsHref = ctx.productsHref;
+    const pet = ctx.pet;
+    const speciesIcon = result.species === 'cat' ? 'icon-cat.svg' : 'icon-dog.svg';
+    const speciesLabel = result.species === 'cat' ? 'Cat' : 'Dog';
+    const cardCtx = {
+      assetRoot,
+      productsHref,
+      pet,
+      species: result.species,
+    };
+    const products = [
+      productCardHtml(result.primary, 'Start here', {
+        ...cardCtx,
+        tier: 'primary',
+        powder: result.showPowder && result.primary && result.primary.id === 'water',
+      }),
+      result.secondary
+        ? productCardHtml(result.secondary, result.secondaryLabel + ' (optional)', {
+            ...cardCtx,
+            tier: 'secondary',
+            powder: result.showPowder && result.secondary.id === 'water',
+          })
+        : '',
+      result.chews
+        ? productCardHtml(result.chews, result.chewLabel + ' (optional)', { ...cardCtx, tier: 'bonus' })
+        : '',
+    ].join('');
+    const aside = ctx.offerHtml || offerFormAsideHtml(ctx);
+    return `
+        <header class="fyf-results__hero" data-species="${escapeHtml(result.species || 'dog')}">
+          <div class="fyf-results__hero-bg" aria-hidden="true">
+            <img class="fyf-results__species vd-float" src="${assetRoot}assets/img/${speciesIcon}" alt="" width="180" height="180">
+            <div class="fyf-results__veil"></div>
+          </div>
+          <div class="fyf-results__hero-copy">
+            <p class="fyf-kicker">Your Personalized VETRADENT® Dental Care Routine</p>
+            <h2 class="fyf-results__title">Here’s what’s doable for <span class="fyf-results__title-pet">you and ${escapeHtml(pet)}</span> right now</h2>
+          </div>
+          <div class="fyf-hero-tapes" aria-hidden="true">
+            <div class="fyf-hero-tape is-front">
+              <div class="fyf-hero-tape__track">
+                ${tapePhraseHtml(result.routineName)}
+              </div>
+            </div>
+          </div>
+          <span class="screen-reader-text">${escapeHtml(speciesLabel)} routine: ${escapeHtml(result.routineName)}</span>
+        </header>
+        <div class="fyf-results__layout">
+          <div class="fyf-results__products">
+            ${products}
+            <div class="fyf-biotrate" aria-label="Biotrate Technology">
+              <img class="fyf-biotrate__logo" src="${assetRoot}assets/img/logo-biotrate.svg" alt="Biotrate®" width="180" height="60">
+              <div class="fyf-biotrate__copy">
+                <p>Every VETRADENT® product is uniquely powered by Biotrate® Technology to help reduce plaque and tartar and freshen breath.</p>
+                <button type="button" class="fyf-link" data-open-dialog="dlg-biotrate" aria-haspopup="dialog">Learn more</button>
+              </div>
+            </div>
+          </div>
+          <aside class="fyf-results__aside">
+            ${aside}
+          </aside>
+        </div>
+        <div class="fyf-results__actions">
+          <button type="button" class="fyf-ghost" data-fyf-restart>Find a New Match</button>
+          <a class="fyf-ghost" href="${productsHref}">Browse Full Portfolio</a>
+        </div>
+        <p class="fyf-vet">Regular dental check-ups can help identify concerns early. Talk with your veterinary team about your pet’s oral health and when a professional cleaning may be appropriate.</p>
+      `;
   }
 
   function renderProofDump(container, opts) {
@@ -438,37 +617,40 @@
       </li>`;
     }).join('');
 
-    // Desktop page designs per routine — emails are proofed only in the standalone Offer email section
+    const productsHref =
+      (opts && opts.productsHref) ||
+      (container.getAttribute && container.getAttribute('data-products')) ||
+      `${assetRoot}pet-owner/products/index.html`;
+    const privacyHref =
+      (opts && opts.privacyHref) ||
+      (container.getAttribute && container.getAttribute('data-privacy')) ||
+      `${assetRoot}privacy-policy/index.html`;
+
+    // Full Results page per routine (form + Biotrate + actions + vet note sit above the footer)
     const routineBlocks = Object.keys(ROUTINES)
       .map((id) => {
         const dog = scoreAnswers(sampleAnswersForRoutine(id, 'dog'));
         const cat = scoreAnswers(sampleAnswersForRoutine(id, 'cat'));
-        const products = [
-          proofProductHtml(dog.primary, 'Start here', pet, assetRoot),
-          dog.secondary
-            ? proofProductHtml(dog.secondary, (dog.secondaryLabel || 'Ready for more?') + ' (optional)', pet, assetRoot)
-            : '',
-          dog.chews
-            ? proofProductHtml(dog.chews, (dog.chewLabel || 'Added bonus') + ' (optional)', pet, assetRoot)
-            : '',
-        ].join('');
-        return `<section class="proof-fyf__block proof-fyf__block--results">
+        const page = resultsInnerHtml(dog, {
+          assetRoot,
+          productsHref,
+          privacyHref,
+          pet,
+          idPrefix: `fyf-${id}`,
+          lockSubmit: true,
+        });
+        return `<section class="proof-fyf__block proof-fyf__block--results proof-fyf__page--results">
           <p class="proof-fyf__label">Results — ${escapeHtml(dog.routineName)} (desktop · dog sample)</p>
-          <h3 class="proof-fyf__routine">${escapeHtml(dog.routineName)}</h3>
           <p class="proof-fyf__note">Sample answers: coop ${dog.coop}, effort ${dog.effort}, treat ${dog.treat}; pet token [Pet Name]</p>
-          <div class="fyf-results__products proof-fyf__products">${products}</div>
+          <div class="fyf-results">${page}</div>
           <p class="proof-fyf__note">Cat sample for same routine: primary VETRADENT® ${escapeHtml(cat.primary.name)}${cat.secondary ? `; secondary ${escapeHtml(cat.secondary.name)}` : ''}${cat.chews ? '' : '; no chews (dogs only)'}.</p>
         </section>`;
       })
       .join('');
 
     const offerFormNote = `<section class="proof-fyf__block">
-      <p class="proof-fyf__label">Offer / unlock form (copy)</p>
-      <h3>More smilEs.<br>Straight to your inbox.</h3>
-      <p>Join our mailing list for more dental care education, product information and special offers.</p>
-      <p class="proof-fyf__note">Fields: First Name*, Last Name*, Email*, Phone (optional), opt-in checkbox. CTA: Get My Offer. Code shown after unlock: ${OFFER_CODE}.</p>
-      <p class="proof-fyf__note">Thanks state: “Thanks for taking the Real Doable Dental Quiz!” + email confirmation + discount unlocked copy.</p>
-      <p class="proof-fyf__note">Offer email markup is proofed only in the “Quiz — Offer email (600px)” section below.</p>
+      <p class="proof-fyf__label">Offer email</p>
+      <p class="proof-fyf__note">Offer email markup is proofed only in the “Quiz — Offer email (600px)” section below. Thanks state: “Thanks for taking the Real Doable Dental Quiz!”</p>
     </section>`;
 
     container.innerHTML = superscriptMarks(`
@@ -792,87 +974,6 @@
       }, 900);
     }
 
-    function cardLabelMark(label) {
-      const t = String(label || '').toLowerCase();
-      let file = '';
-      let kind = '';
-      if (t.includes('start here')) {
-        file = 'art-double-arrow.svg';
-        kind = 'is-arrows';
-      } else if (t.includes('ready')) {
-        file = 'art-expletives.svg';
-        kind = 'is-expletives';
-      } else if (t.includes('bonus')) {
-        file = 'art-star-2.svg';
-        kind = 'is-star';
-      }
-      if (!file) return '';
-      return `<img class="fyf-card__mark ${kind}" src="${assetRoot}assets/img/${file}" alt="" width="64" height="40" aria-hidden="true">`;
-    }
-
-    function cardLabelHtml(label) {
-      const markHtml = cardLabelMark(label);
-      const optional = /\s*\(optional\)\s*$/i;
-      if (optional.test(label)) {
-        const main = label.replace(optional, '').trim();
-        return `<p class="fyf-card__label is-split"><span class="fyf-card__label-main">${escapeHtml(main)}</span>${markHtml}<span class="fyf-card__label-opt">(optional)</span></p>`;
-      }
-      return `<p class="fyf-card__label"><span class="fyf-card__label-main">${escapeHtml(label)}</span>${markHtml}</p>`;
-    }
-
-    function productCard(product, label, opts) {
-      if (!product) return '';
-      const pet = petDisplay(state.answers.petName);
-      const tier = opts && opts.tier ? opts.tier : 'primary';
-      const isDog = state.answers.species === 'dog';
-      const showVohc = isDog && product.vohc;
-      let vohcBlock = '';
-      if (showVohc) {
-        const body =
-          product.vohcBody ||
-          'This product has the Veterinary Oral Health Council seal, which means it has been tested and proven to reduce tartar in dogs.*';
-        const note = product.vohcNote || '*Achieved in dogs only.';
-        vohcBlock = `<div class="fyf-vohc">
-              <img class="fyf-card__vohc" src="${assetRoot}assets/img/logo-vohc-on-white.svg" alt="VOHC Accepted" width="64" height="64">
-              <div class="fyf-vohc__text">
-                <p class="fyf-vohc__body">${escapeHtml(body)}</p>
-                <p class="fyf-vohc__note">${escapeHtml(note)}</p>
-              </div>
-            </div>`;
-      }
-      const powder =
-        opts && opts.powder
-          ? `<p class="fyf-powder">Have more pets at home? Try <a href="${productsHref}#product-powder">VETRADENT® Powder Water Additive</a>. It stretches budgets with more servings per package than the liquid.</p>`
-          : '';
-      const detail = product.detail ? `<p class="fyf-card__detail">${escapeHtml(product.detail)}</p>` : '';
-      const blurbFn =
-        tier === 'secondary' && typeof product.blurbSecondary === 'function'
-          ? product.blurbSecondary
-          : product.blurb;
-      const blurb = blurbFn ? `<p class="fyf-card__blurb">${escapeHtml(blurbFn(pet))}</p>` : '';
-      const nameSuffix = product.nameSuffix
-        ? ` <span class="fyf-card__name-suffix">${escapeHtml(product.nameSuffix)}</span>`
-        : '';
-      const buy = `<div class="fyf-buy">
-              <a class="fyf-buy__link" href="${escapeHtml(product.amazon)}" target="_blank" rel="noopener noreferrer">Amazon</a>
-              <a class="fyf-buy__link" href="${escapeHtml(product.chewy)}" target="_blank" rel="noopener noreferrer">Chewy</a>
-            </div>`;
-      return `<article class="fyf-card is-${tier}">
-        ${cardLabelHtml(label)}
-        <div class="fyf-card__row">
-          <img class="fyf-card__sticker" src="${assetRoot}assets/img/${product.sticker}" alt="" loading="lazy" width="120" height="120">
-          <div class="fyf-card__copy">
-            <h3 class="fyf-card__name">VETRADENT® ${escapeHtml(product.name)}${nameSuffix}</h3>
-            ${blurb}
-            ${detail}
-            ${powder}
-            ${vohcBlock}
-          </div>
-        </div>
-        ${buy}
-      </article>`;
-    }
-
     function offerAside(r) {
       if (isUnlocked()) {
         return `<section class="fyf-offer is-unlocked" aria-labelledby="fyf-offer-title" data-fyf-offer>
@@ -932,42 +1033,7 @@
               </div>
             </section>`;
       }
-      return `<section class="fyf-offer" aria-labelledby="fyf-offer-title" data-fyf-offer>
-              <button type="button" class="fyf-offer__toggle" data-fyf-offer-toggle aria-expanded="false" aria-controls="fyf-offer-panel">
-                <span class="fyf-offer__toggle-copy">
-                  <span class="fyf-offer__toggle-eyebrow">Offer</span>
-                  <span class="fyf-offer__toggle-label">Unlock ${DISCOUNT} Off!</span>
-                </span>
-                <span class="fyf-offer__nudge" aria-hidden="true">
-                  <span class="fyf-offer__nudge-btn">
-                    <svg class="fyf-offer__nudge-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M12 4v12.5M7.5 12.5 12 17l4.5-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </span>
-                </span>
-              </button>
-              <div class="fyf-offer__backdrop" data-fyf-offer-backdrop hidden></div>
-              <div class="fyf-offer__panel" id="fyf-offer-panel">
-                <h3 id="fyf-offer-title" class="fyf-offer__title">
-                  <span class="fyf-offer__headline is-lead">More smilEs.</span>
-                  <span class="fyf-offer__headline is-sub">Straight to your inbox.</span>
-                </h3>
-                <p class="fyf-offer__lead">Join our mailing list for more dental care education, product information and special offers.</p>
-                <form class="vd-form fyf-form" novalidate>
-                  <div class="vd-field"><input id="fyf-first" name="first_name" type="text" autocomplete="given-name" placeholder=" " required><label for="fyf-first">First Name*</label></div>
-                  <div class="vd-field"><input id="fyf-last" name="last_name" type="text" autocomplete="family-name" placeholder=" " required><label for="fyf-last">Last Name*</label></div>
-                  <div class="vd-field is-full"><input id="fyf-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="fyf-email">Email*</label></div>
-                  <div class="vd-field is-full"><input id="fyf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " pattern="^(?:\+?1[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}$" title="Enter a valid 10-digit phone number"><label for="fyf-phone">Phone (optional)</label></div>
-                  <div class="fyf-optin is-full">
-                    <label><input type="checkbox" name="opt_in" required> Opt me in to receive Dechra email communications.</label>
-                  </div>
-                  <p class="fyf-legal is-full">By submitting, you agree to receive marketing emails from VETRADENT®. You can unsubscribe at any time using the link in any email. Your information will be handled in accordance with Dechra’s <a href="${privacyHref}">Privacy Policy</a>.</p>
-                  <div class="wp-block-buttons is-full">
-                    <div class="wp-block-button is-shimmer"><button class="wp-block-button__link" type="submit">Get My Offer</button></div>
-                  </div>
-                </form>
-              </div>
-            </section>`;
+      return offerFormAsideHtml({ privacyHref, idPrefix: 'fyf' });
     }
 
     function setOfferExpanded(offer, expanded) {
@@ -979,58 +1045,17 @@
       if (backdrop) backdrop.hidden = !expanded;
     }
 
-    function tapePhrase(text) {
-      const item = `<span>${escapeHtml(text)}</span><i>★</i>`;
-      return item.repeat(8);
-    }
-
     function renderResults() {
       const r = state.result;
-      const pet = petDisplay(r.petName);
-      const speciesIcon = r.species === 'cat' ? 'icon-cat.svg' : 'icon-dog.svg';
-      const speciesLabel = r.species === 'cat' ? 'Cat' : 'Dog';
-      els.results.innerHTML = superscriptMarks(`
-        <header class="fyf-results__hero" data-species="${escapeHtml(r.species || 'dog')}">
-          <div class="fyf-results__hero-bg" aria-hidden="true">
-            <img class="fyf-results__species vd-float" src="${assetRoot}assets/img/${speciesIcon}" alt="" width="180" height="180">
-            <div class="fyf-results__veil"></div>
-          </div>
-          <div class="fyf-results__hero-copy">
-            <p class="fyf-kicker">Your Personalized VETRADENT® Dental Care Routine</p>
-            <h2 class="fyf-results__title">Here’s what’s doable for <span class="fyf-results__title-pet">you and ${escapeHtml(pet)}</span> right now</h2>
-          </div>
-          <div class="fyf-hero-tapes" aria-hidden="true">
-            <div class="fyf-hero-tape is-front">
-              <div class="fyf-hero-tape__track">
-                ${tapePhrase(r.routineName)}
-              </div>
-            </div>
-          </div>
-          <span class="screen-reader-text">${escapeHtml(speciesLabel)} routine: ${escapeHtml(r.routineName)}</span>
-        </header>
-        <div class="fyf-results__layout">
-          <div class="fyf-results__products">
-            ${productCard(r.primary, 'Start here', { tier: 'primary', powder: r.showPowder && r.primary.id === 'water' })}
-            ${r.secondary ? productCard(r.secondary, r.secondaryLabel + ' (optional)', { tier: 'secondary', powder: r.showPowder && r.secondary.id === 'water' }) : ''}
-            ${r.chews ? productCard(r.chews, r.chewLabel + ' (optional)', { tier: 'bonus' }) : ''}
-            <div class="fyf-biotrate" aria-label="Biotrate Technology">
-              <img class="fyf-biotrate__logo" src="${assetRoot}assets/img/logo-biotrate.svg" alt="Biotrate®" width="180" height="60">
-              <div class="fyf-biotrate__copy">
-                <p>Every VETRADENT® product is uniquely powered by Biotrate® Technology to help reduce plaque and tartar and freshen breath.</p>
-                <button type="button" class="fyf-link" data-open-dialog="dlg-biotrate" aria-haspopup="dialog">Learn more</button>
-              </div>
-            </div>
-          </div>
-          <aside class="fyf-results__aside">
-            ${offerAside(r)}
-          </aside>
-        </div>
-        <div class="fyf-results__actions">
-          <button type="button" class="fyf-ghost" data-fyf-restart>Find a New Match</button>
-          <a class="fyf-ghost" href="${productsHref}">Browse Full Portfolio</a>
-        </div>
-        <p class="fyf-vet">Regular dental check-ups can help identify concerns early. Talk with your veterinary team about your pet’s oral health and when a professional cleaning may be appropriate.</p>
-      `);
+      els.results.innerHTML = superscriptMarks(
+        resultsInnerHtml(r, {
+          assetRoot,
+          productsHref,
+          privacyHref,
+          pet: petDisplay(r.petName),
+          offerHtml: offerAside(r),
+        }),
+      );
       renderEmailPreview();
     }
 

@@ -548,6 +548,7 @@
 .fyf-offer__toggle,
 .fyf-offer__backdrop { display: none; }
 .fyf-offer__panel { display: contents; }
+.fyf-offer__form-header { width: 100%; }
 .fyf-offer__title {
   margin: 0;
   display: grid;
@@ -1041,6 +1042,9 @@
     /* Body already clears the dock; only reserve room for the sticky offer bar */
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
+  .fit-finder[data-phase="results"] .fyf-shell.fyf-results:has(.fyf-offer__form-header) {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+  }
 
   .fyf-offer,
   .fyf-offer.is-thanks {
@@ -1058,6 +1062,25 @@
     overflow: visible;
     justify-items: stretch;
     text-align: center;
+  }
+
+  .fyf-offer:has(.fyf-offer__form-header) {
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: calc(100svh - var(--wp--custom--dock--height) - 1.5rem - env(safe-area-inset-bottom, 0px));
+  }
+  .fyf-offer__form-header {
+    position: relative;
+    z-index: 2;
+    border-radius: 1.75rem;
+    background: var(--wp--preset--color--butter);
+    box-shadow: var(--wp--preset--shadow--soft), 0 10px 28px -14px rgb(53 23 71 / .45);
+  }
+  .fyf-offer.is-expanded .fyf-offer__form-header {
+    border-radius: 1.75rem 1.75rem 0 0;
+    box-shadow: none;
+  }
+  .fyf-offer__form-header .fyf-offer__title {
+    padding: .75rem 3rem .875rem;
   }
 
   .fyf-offer__toggle {
@@ -1079,6 +1102,15 @@
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
+  }
+  .fyf-offer__form-header .fyf-offer__toggle {
+    position: absolute;
+    inset: 0;
+    justify-content: flex-end;
+    padding: 0 .75rem;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
   }
   .fyf-offer__nudge {
     display: inline-flex;

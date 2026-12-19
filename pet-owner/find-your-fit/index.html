@@ -6,7 +6,6 @@
   <title>Find Your Pet Dental Care Routine | VETRADENT®</title>
   <meta name="description" content="Take a short quiz to find a VETRADENT® home dental care routine that fits you, your pet and your lifestyle.">
   <meta name="theme-color" content="#54266f">
-  <meta name="view-transition" content="same-origin">
   <link rel="preconnect" href="https://use.typekit.net">
   <link rel="preconnect" href="https://p.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/nxb5ptr.css">
@@ -15,7 +14,7 @@
   <link rel="stylesheet" href="../../assets/css/blocks.css?v=hero24">
   <link rel="stylesheet" href="../../assets/css/patterns.css">
   <link rel="stylesheet" href="../../assets/css/templates/po-fit.css?v=hero24">
-  <link rel="stylesheet" href="../../assets/css/motion.css">
+  <link rel="stylesheet" href="../../assets/css/motion.css?v=vt-off2">
   <link rel="stylesheet" href="../../assets/css/proof-print.css">
   <link rel="icon" href="../../assets/img/favicon-tooth.svg" type="image/svg+xml">
   <script>
@@ -29,6 +28,15 @@
       var ua = navigator.userAgent || '';
       var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (ios) d.classList.add('no-heavy-scrolly');
+      if (/Electron|Cursor/i.test(ua)) d.classList.add('is-embedded-preview');
+      function skipVt(event) {
+        if (event && event.viewTransition) event.viewTransition.skipTransition();
+      }
+      if ('onpageswap' in window) window.addEventListener('pageswap', skipVt);
+      if ('onpagereveal' in window) window.addEventListener('pagereveal', skipVt);
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted && d.classList.contains('is-embedded-preview')) location.reload();
+      });
       var params = new URLSearchParams(location.search);
       if (params.get('proof') === '1') {
         d.classList.add('proof', 'no-heavy-scrolly');
@@ -46,7 +54,7 @@
     })();
   </script>
   <script src="../../assets/js/store.js" defer></script>
-  <script src="../../assets/js/motion.js?v=hero4" defer></script>
+  <script src="../../assets/js/motion.js?v=hero7" defer></script>
   <script src="../../assets/js/blocks.js" defer></script>
   <script src="../../assets/js/page-states.js" defer></script>
   <script src="../../assets/js/page-meta.js" defer></script>
@@ -176,7 +184,7 @@
       <a href="../../customer-support/index.html">Customer Support</a>
     </nav>
     <p class="site-footer__legal">
-      ©2026 Dechra Veterinary Products, LLC. All rights reserved. Dechra is a registered trademark of Dechra Pharmaceuticals Limited. VETRADENT and Biotrate are registered trademarks of Dechra Veterinary Products, LLC. All other trademarks are trademarks of their respective owners.<br>M-00000 0000
+      ©2026 Dechra Veterinary Products, LLC. All rights reserved. Dechra is a registered trademark of Dechra Pharmaceuticals Limited. VETRADENT and Biotrate are registered trademarks of Dechra Veterinary Products, LLC. All other trademarks are trademarks of their respective owners.<br>M-01028 MMYY
     </p>
     <a class="site-footer__gate" href="../../index.html?gate=1">Switch Experience ↺</a>
   </div>

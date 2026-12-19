@@ -676,22 +676,23 @@ html.proof .biotrate__panel {
   grid-area: auto !important;
 }
 
-/* Fit Finder offer expanded */
+/* Fit Finder offer: keep desktop card (not mobile sticky sheet) */
 html.proof .fyf-offer,
 html.proof .fyf-offer.is-unlocked {
-  display: block !important;
+  display: grid !important;
 }
 
 html.proof .fyf-offer__panel {
-  display: block !important;
+  display: contents !important;
 }
 
-html.proof .fyf-offer__backdrop {
+html.proof .fyf-offer__backdrop,
+html.proof .fyf-offer__toggle {
   display: none !important;
 }
 
-html.proof .fyf-offer__toggle {
-  pointer-events: none;
+html.proof .fyf-results__aside {
+  position: static !important;
 }
 
 /* Proof dump blocks */
@@ -760,8 +761,50 @@ html.proof .proof-fyf__routine {
   line-height: 1;
 }
 
+html.proof .proof-fyf__page--results {
+  padding: 1.25rem 0 0;
+  border: 0;
+  background: transparent;
+  gap: 1rem;
+}
+
+html.proof .proof-fyf__page--results .fyf-results {
+  max-width: none;
+  width: 100%;
+}
+
+html.proof .proof-fyf .fyf-results__layout {
+  grid-template-columns: minmax(0, 1.15fr) minmax(17rem, 0.85fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+html.proof .proof-fyf .fyf-form {
+  grid-template-columns: 1fr 1fr;
+}
+
+html.proof .proof-fyf .fyf-form .is-full {
+  grid-column: 1 / -1;
+}
+
+html.proof .proof-fyf .fyf-biotrate {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+html.proof .proof-fyf .fyf-card > .fyf-buy {
+  margin-left: calc(7rem + 1rem);
+}
+
 html.proof .proof-fyf__block--results .fyf-card {
   max-width: none;
+}
+
+html.proof .fyf-card,
+html.proof .fyf-offer,
+html.proof .fyf-biotrate {
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 /* Email locked at 600px (screen + print) */

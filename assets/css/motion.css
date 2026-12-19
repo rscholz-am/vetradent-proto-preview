@@ -134,17 +134,23 @@ html.js .vd-wordmark path {
 }
 }
 
+/* Cursor/Electron: skip entrance hides so a stalled paint never leaves a blank page. */
+html.is-embedded-preview [data-reveal],
+html.is-embedded-preview [data-reveal].is-inview,
+html.is-embedded-preview [data-split="chars"] .split-char {
+  opacity: 1 !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  clip-path: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
 /* ---------- 3. view transitions ---------- */
-@view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-::view-transition-old(root) { animation: vd-vt-out .35s cubic-bezier(0.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: vd-vt-in .6s cubic-bezier(0.22, 1, 0.36, 1) .08s both; }
-@keyframes vd-vt-out { to { opacity: 0; scale: .98; filter: blur(3px); } }
-@keyframes vd-vt-in { from { opacity: 0; translate: 0 28px; } }
-::view-transition-group(dock-blob) { animation-duration: .7s; animation-timing-function: linear(0, 0.2 6%, 0.7 16%, 1.04 26%, 1.07 32%, 1.01 44%, 0.99 56%, 1); }
-::view-transition-group(po-card), ::view-transition-group(vet-card) { animation-duration: .8s; }
-::view-transition-old(po-card), ::view-transition-old(vet-card),
-::view-transition-new(po-card), ::view-transition-new(vet-card) { height: 100%; object-fit: cover; }
+/* Cross-document navigation transitions are off (Cursor preview / Safari can stall on them). */
+@view-transition { navigation: none; }
 
 /* ---------- reduced motion: everything settles instantly ---------- */
 @media (prefers-reduced-motion: reduce) {

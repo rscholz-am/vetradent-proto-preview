@@ -74,6 +74,16 @@ html.js .proof__head .is-inview .vd-marker, html.js .proof__head .vd-marker.is-i
   background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1);
 }
 .stat__num { margin: 0; font-family: var(--wp--preset--font-family--display); font-weight: 600; font-size: clamp(3rem, 2rem + 5vw, 5.5rem); line-height: .9; color: var(--wp--preset--color--accent); font-variant-numeric: tabular-nums; }
+@counter-style vd-plaque-number {
+  system: fixed 17;
+  symbols: "I7";
+  fallback: decimal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .vd-count.vd-count--plaque::before { content: counter(num, vd-plaque-number); }
+  }
+}
 .stat__label { margin: 0; font-weight: 600; }
 .vd-bar { display: block; height: 8px; margin-top: .5rem; border-radius: 999px; background: rgb(255 255 255 / .14); overflow: hidden; }
 .vd-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--wp--preset--color--accent); transform-origin: 0 50%; transform: scaleX(var(--pv)); }
