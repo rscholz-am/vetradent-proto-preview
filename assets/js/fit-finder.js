@@ -489,7 +489,7 @@
                   <div class="fyf-optin is-full">
                     <label><input type="checkbox" name="opt_in" required> Opt me in to receive Dechra email communications.</label>
                   </div>
-                  <p class="fyf-legal is-full">By submitting, you agree to receive marketing emails from VETRADENT®. You can unsubscribe at any time using the link in any email. Your information will be handled in accordance with Dechra’s <a href="${privacyHref}">Privacy Policy</a>.</p>
+                  <p class="fyf-legal is-full">By submitting, you agree to receive marketing emails from VETRADENT®. You can unsubscribe at any time using the link in any email. Your information will be handled in accordance with Dechra’s <a href="${privacyHref}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
                   <div class="wp-block-buttons is-full">
                     <div class="wp-block-button is-shimmer"><button class="wp-block-button__link" type="submit">Join Now</button></div>
                   </div>
@@ -624,7 +624,7 @@
     const privacyHref =
       (opts && opts.privacyHref) ||
       (container.getAttribute && container.getAttribute('data-privacy')) ||
-      `${assetRoot}privacy-policy/index.html`;
+      'https://www.dechra-us.com/privacy-policy';
 
     // Full Results page per routine (form + Biotrate + actions + vet note sit above the footer)
     const routineBlocks = Object.keys(ROUTINES)
@@ -693,7 +693,7 @@
     root.dataset.ready = '1';
     const assetRoot = root.dataset.root || '../../';
     const productsHref = root.dataset.products || `${assetRoot}pet-owner/products/index.html`;
-    const privacyHref = root.dataset.privacy || `${assetRoot}privacy-policy/index.html`;
+    const privacyHref = root.dataset.privacy || 'https://www.dechra-us.com/privacy-policy';
 
     const state = {
       phase: 'intro', // intro | quiz | loading | results | thanks
